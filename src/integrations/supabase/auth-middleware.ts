@@ -4,8 +4,6 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 import { supabase as browserClient } from "./client";
 
-// 403 rather than 401: under the local Cloudflare dev proxy (miniflare/undici) a 401 from a server
-// function surfaces as an opaque "fetch failed" 500, while 403 passes through intact.
 // Server functions serialise thrown Errors and honour the response status, whereas a thrown
 // Response is not handled consistently across runtimes. Set the status, then throw an Error.
 function fail(status: number, message: string): Error {
@@ -31,12 +29,12 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" })
 
     const authHeader = getRequest()?.headers.get("authorization");
     if (!authHeader?.startsWith("Bearer ")) {
-      throw fail(403, "Unauthorized");
+      throw fail(401, "Unauthorized");
     }
 
     const token = authHeader.slice("Bearer ".length).trim();
     if (!token) {
-      throw fail(403, "Unauthorized");
+      throw fail(401, "Unauthorized");
     }
 
     const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -52,7 +50,7 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" })
       // Malformed tokens can throw instead of returning an error.
     }
     if (!claims?.sub) {
-      throw fail(403, "Unauthorized");
+      throw fail(401, "Unauthorized");
     }
 
     return next({

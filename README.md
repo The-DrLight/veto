@@ -16,7 +16,7 @@ Every result is saved to a per-user History page.
 
 - [TanStack Start](https://tanstack.com/start) (React 19, Vite), Tailwind CSS v4, shadcn/ui
 - Supabase: email/password auth and Postgres with row-level security
-- Cloudflare Workers for hosting
+- Vercel for hosting (Nitro build)
 - Any OpenAI-compatible chat-completions API for the model
 
 ## Architecture and security model
@@ -31,7 +31,7 @@ All AI calls go through one server function, `generate` ([src/lib/ai.functions.t
 
 The database enforces RLS on every table, whitelists `profiles.user_type`, and revokes API access to the signup trigger (see `supabase/migrations`).
 
-Known limits (it's a PoC): quota checks are not atomic under heavy parallel bursts; there is no CAPTCHA or email-domain filtering on signup; no security headers/CSP are set at the edge yet.
+Known limits (it's a PoC): quota checks are not atomic under heavy parallel bursts; there is no CAPTCHA or email-domain filtering on signup; no CSP is set yet.
 
 ## Setup
 
@@ -39,33 +39,26 @@ Requires Node 22+.
 
 ```bash
 npm install
-cp .env.example .env          # client-side Supabase vars
-cp .dev.vars.example .dev.vars  # server secrets (Supabase + AI provider)
+cp .env.example .env   # fill in Supabase + AI provider values
 npm run dev
 ```
 
 1. Create a Supabase project and apply `supabase/migrations/*.sql` in order (SQL editor or `supabase db push`).
-2. Put the project URL and publishable key in `.env` and `.dev.vars`.
-3. Set `AI_API_KEY` and `AI_MODEL` (and optionally `AI_BASE_URL`) in `.dev.vars`.
-4. In Supabase → Authentication, review email confirmation, password rules and redirect URLs for your domain.
+2. Put the project URL and publishable key in `.env` (both the `VITE_` and server copies).
+3. Set `AI_API_KEY` and `AI_MODEL` (and `AI_BASE_URL` if not OpenAI).
+4. In Supabase > Authentication, review email confirmation, password rules and redirect URLs for your domain.
 
-| Variable | Where | Purpose |
-|---|---|---|
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | `.env` | Browser Supabase client (public by design) |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | `.dev.vars` / Worker secrets | Server-side token verification and RLS queries |
-| `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL` | `.dev.vars` / Worker secrets | Model provider (OpenAI-compatible) |
+| Variable | Purpose |
+|---|---|
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser Supabase client (public by design, needed at build time) |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Server-side token verification and RLS queries |
+| `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL` | Model provider (OpenAI-compatible), server only |
 
-## Deploy (Cloudflare Workers)
+## Deploy (Vercel)
 
-```bash
-npx wrangler secret put SUPABASE_URL
-npx wrangler secret put SUPABASE_PUBLISHABLE_KEY
-npx wrangler secret put AI_API_KEY
-npx wrangler secret put AI_MODEL
-npm run deploy
-```
-
-Provide the two `VITE_*` variables at build time.
+1. Import the repo in Vercel (framework is detected automatically).
+2. Add the environment variables above in Project Settings.
+3. Deploy, then add the deployed URL under Supabase > Authentication > URL Configuration.
 
 ## Scripts
 

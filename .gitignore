@@ -17,8 +17,6 @@ dist-ssr
 *.local
 *.pem
 
-# Cloudflare
-.wrangler/
 
 # Logs
 logs
