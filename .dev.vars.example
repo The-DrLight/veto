@@ -1,0 +1,9 @@
+# Copy to .dev.vars (git-ignored). Read by the Cloudflare runtime as process.env.
+SUPABASE_URL="https://YOUR-PROJECT-REF.supabase.co"
+SUPABASE_PUBLISHABLE_KEY="your-supabase-publishable-key"
+
+# Any OpenAI-compatible chat-completions provider.
+AI_API_KEY="sk-..."
+AI_MODEL="your-model-name"
+# Optional, defaults to https://api.openai.com/v1
+# AI_BASE_URL="https://api.openai.com/v1"
