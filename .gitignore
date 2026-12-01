@@ -40,3 +40,6 @@ Thumbs.db
 # Supabase local
 supabase/.temp
 supabase/.branches
+
+# Legacy local caches
+.wrangler/
