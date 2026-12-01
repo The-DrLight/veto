@@ -9,8 +9,8 @@ const DAILY = { windowMs: 24 * 60 * 60 * 1000, max: 40 };
 const AI_TIMEOUT_MS = 90_000;
 
 export const generate = createServerFn({ method: "POST" })
+  .validator((input: unknown) => GenerateInput.parse(input))
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => GenerateInput.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
